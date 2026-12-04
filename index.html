@@ -1,0 +1,494 @@
+<!doctype html>
+<html lang="tr">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta
+      name="description"
+      content="Tarihsel Wehrmacht Enigma I şifre makinesinin 3 rotor, reflektör ve fiş paneli mantığını 3D model ve canlı sinyal izleyiciyle öğreten etkileşimli web simülasyonu."
+    />
+    <meta name="theme-color" content="#0b0d11" />
+    <link
+      rel="icon"
+      type="image/svg+xml"
+      href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%23131720' stroke='%23f59e0b' stroke-width='4'/%3E%3Ccircle cx='32' cy='32' r='18' fill='none' stroke='%23fbbf24' stroke-width='3' stroke-dasharray='6 4'/%3E%3Ctext x='32' y='40' font-family='monospace' font-size='24' font-weight='bold' fill='%23fbbf24' text-anchor='middle'%3EE%3C/text%3E%3C/svg%3E"
+    />
+    <title>ENIGMA // Etkileşimli 3D Şifreleme Simülasyonu</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;600;700&family=Space+Grotesk:wght@600;700&display=swap"
+      rel="stylesheet"
+    />
+    <link rel="stylesheet" href="/src/styles/main.css" />
+  </head>
+  <body>
+    <!-- Sticky Navigation Bar -->
+    <header class="navbar" id="top">
+      <div class="container navbar-inner">
+        <a href="#top" class="brand" aria-label="Enigma Home">
+          <span class="brand-dot"></span>
+          <span class="brand-text">ENIGMA</span>
+          <span class="brand-sub">// I</span>
+        </a>
+
+        <nav class="nav-links" aria-label="Primary">
+          <a href="#about" data-i18n="navAbout">Nedir?</a>
+          <a href="#how" data-i18n="navHow">Nasıl Çalışır?</a>
+          <a href="#history" data-i18n="navHistory">Tarihçe</a>
+          <a href="#simulator" data-i18n="navSimulator">Simülatör</a>
+        </nav>
+
+        <div class="nav-actions">
+          <button type="button" id="soundToggle" class="btn-chip" aria-pressed="true">
+            <span id="soundLabel" data-i18n="soundOn">Ses: Açık</span>
+          </button>
+
+          <div class="lang-switch" role="group" aria-label="Language Switcher">
+            <button type="button" class="lang-btn active" data-lang="tr">TR</button>
+            <button type="button" class="lang-btn" data-lang="en">EN</button>
+          </div>
+
+          <a href="#simulator" class="btn-amber btn-sm nav-cta-desktop" data-i18n="navRunCta">Makineyi Çalıştır</a>
+        </div>
+      </div>
+      <!-- Mobile Quick Navigation Bar -->
+      <nav class="mobile-subnav" aria-label="Mobile Navigation">
+        <a href="#about" data-i18n="navAbout">Nedir?</a>
+        <a href="#how" data-i18n="navHow">Nasıl Çalışır?</a>
+        <a href="#history" data-i18n="navHistory">Tarihçe</a>
+        <a href="#simulator" data-i18n="navSimulator">Simülatör</a>
+      </nav>
+    </header>
+
+    <main>
+      <!-- 1. HERO SECTION -->
+      <section class="hero-section">
+        <div class="container hero-grid">
+          <div class="hero-copy">
+            <div class="eyebrow" data-i18n="heroBadge">
+              KRİPTOGRAFİ TARİHİ · ETKİLEŞİMLİ 3D SİMÜLASYON
+            </div>
+            <h1 class="hero-title" data-i18n="heroTitle">ENIGMA</h1>
+            <p class="hero-slogan" data-i18n="heroSlogan">“Her tuş bir şifre, her rotor bir sır.”</p>
+            <p class="hero-desc" data-i18n="heroDesc">
+              II. Dünya Savaşı’nın en ünlü elektromekanik şifre makinesini tarayıcıda keşfedin.
+              Rotorların her tuşta nasıl döndüğünü, elektrik sinyalinin reflektörden nasıl geri
+              sektiğini 3D makine ve canlı devre izleyici üzerinde adım adım deneyimleyin.
+            </p>
+
+            <div class="hero-cta-row">
+              <a href="#simulator" class="btn-amber" data-i18n="heroBtnPrimary">Makineyi Çalıştır →</a>
+              <a href="#how" class="btn-ghost" data-i18n="heroBtnSecondary">Nasıl Çalıştığını Keşfet</a>
+            </div>
+
+            <div class="hero-stats">
+              <div class="stat-box">
+                <span class="stat-val" data-i18n="statKeysVal">158.9 Kentilyon</span>
+                <span class="stat-lbl" data-i18n="statKeysLbl">Olası Anahtar Dizilimi</span>
+              </div>
+              <div class="stat-box">
+                <span class="stat-val" data-i18n="statRotorsVal">3 Rotor + UKW-B</span>
+                <span class="stat-lbl" data-i18n="statRotorsLbl">Modüler Durum Makinesi</span>
+              </div>
+              <div class="stat-box">
+                <span class="stat-val" data-i18n="statFlawVal">A ≠ A</span>
+                <span class="stat-lbl" data-i18n="statFlawLbl">Reflektörün Ölümcül Kusuru</span>
+              </div>
+            </div>
+          </div>
+
+          <!-- Hero 3D Viewport Anchor -->
+          <div class="stage-card" id="heroStageSlot">
+            <div class="stage-viewport" id="shared3dContainer">
+              <div class="stage-placeholder" id="stageLoader">
+                <span class="pulse-ring"></span>
+                <span data-i18n="stageLoading">3D Enigma Makinesi Yükleniyor...</span>
+              </div>
+              <div class="rotor-hud" id="stageRotorHud" aria-hidden="true">
+                <span class="hud-chip">I: <b id="hudR1">A</b></span>
+                <span class="hud-chip">II: <b id="hudR2">A</b></span>
+                <span class="hud-chip">III: <b id="hudR3">A</b></span>
+              </div>
+            </div>
+            <p class="stage-caption" data-i18n="stageHint">
+              Fareyle 3D makineyi döndürebilir, yakınlaştırabilirsiniz
+            </p>
+          </div>
+        </div>
+      </section>
+
+      <!-- 2. WHAT IS ENIGMA SECTION -->
+      <section class="section" id="about">
+        <div class="container">
+          <div class="section-header">
+            <span class="section-tag" data-i18n="aboutTag">01 // ENIGMA NEDİR?</span>
+            <h2 class="section-title" data-i18n="aboutTitle">Neden “Kırılamaz” Sanıldı?</h2>
+            <p class="section-lead" data-i18n="aboutLead">
+              Klasik Sezar şifresinde A harfi her zaman aynı harfe dönüşür. Enigma ise her tuş
+              basımında iç kablolama haritasını değiştiren mekanik bir durum makinesidir: arka arkaya
+              beş kez “A” tuşuna bassanız bile makine “BDZGO” gibi beş farklı harf üretir.
+            </p>
+          </div>
+
+          <div class="cards-3">
+            <article class="info-card">
+              <div class="card-num">01</div>
+              <h3 data-i18n="aboutCard1Title">Modüler Aritmetik (Mod 26)</h3>
+              <p data-i18n="aboutCard1Body">
+                Her rotor 26 harflik alfabeyi kendi iç kablolamasıyla karıştırır ve her adımda
+                (x + konum − halka) mod 26 kaydırması uygular.
+              </p>
+            </article>
+            <article class="info-card">
+              <div class="card-num">02</div>
+              <h3 data-i18n="aboutCard2Title">158,962,555,217,826,360,000 İhtimal</h3>
+              <p data-i18n="aboutCard2Body">
+                Rotor sırası, 26³ başlangıç konumu ve fiş panelindeki 10 kablo eşleşmesi birleştiğinde
+                ortaya 158.9 kentilyon farklı başlangıç anahtarı çıkar.
+              </p>
+            </article>
+            <article class="info-card">
+              <div class="card-num">03</div>
+              <h3 data-i18n="aboutCard3Title">Kusursuz Simetri</h3>
+              <p data-i18n="aboutCard3Body">
+                Reflektör devresi sayesinde şifreleme ve çözme işlemi birebir aynıdır: alıcı makineyi
+                aynı başlangıç harflerine getirip şifreli metni tuşladığında orijinal mesaj belirir.
+              </p>
+            </article>
+          </div>
+        </div>
+      </section>
+
+      <!-- 3. HOW IT WORKS IN 3 STEPS (INTERACTIVE TOUR) -->
+      <section class="section section-alt" id="how">
+        <div class="container">
+          <div class="section-header">
+            <span class="section-tag" data-i18n="howTag">02 // ÜÇ ADIMDA NASIL ÇALIŞIR?</span>
+            <h2 class="section-title" data-i18n="howTitle">
+              Bir Tuşa Bastığınız Milisaniyede Ne Olur?
+            </h2>
+            <p class="section-lead" data-i18n="howSubtitle">
+              Adımlara tıklayarak sinyalin makine içindeki yolculuğunu ve 3D makine üzerindeki ilgili
+              bileşenleri inceleyin.
+            </p>
+          </div>
+
+          <div class="how-split">
+            <div class="how-steps">
+              <article class="step-card active" data-camera="plugboard" tabindex="0">
+                <div class="step-badge" data-i18n="step1Badge">
+                  ADIM 1 · MEKANİK TETİK &amp; FİŞ PANELİ
+                </div>
+                <h3 data-i18n="step1Title">Rotor İlerler ve Fiş Paneli İlk Değişimi Yapar</h3>
+                <p data-i18n="step1Body">
+                  Tuşa basıldığı anda elektrik akımı geçmeden hemen önce en sağdaki hızlı rotor (R3)
+                  bir adım döner. Ardından akım ön yüzdeki Fiş Panelinden (Steckerbrett) geçerek bağlı
+                  harf çiftlerini (ör. A↔K) birbiriyle takas eder.
+                </p>
+                <code class="step-formula" data-i18n="step1Formula">
+                  Giriş → Rotor Adımlaması (+1 mod 26) → Fiş Paneli Takası
+                </code>
+              </article>
+
+              <article class="step-card amber" data-camera="rotors" tabindex="0">
+                <div class="step-badge" data-i18n="step2Badge">
+                  ADIM 2 · İLERİ ROTOR YOLU (KEHRİBAR SİNYAL)
+                </div>
+                <h3 data-i18n="step2Title">Sinyal Üç Rotordan Sağdan Sola Geçer (R3 → R2 → R1)</h3>
+                <p data-i18n="step2Body">
+                  Elektrik sinyali sırasıyla Sağ (R3), Orta (R2) ve Sol (R1) rotorların karmaşık iç
+                  tellerinden geçer. Rotorlar her tuşta döndüğü için aynı harf bir sonraki vuruşta
+                  tamamen farklı bir telden geçer.
+                </p>
+                <code class="step-formula" data-i18n="step2Formula">
+                  Fiş Çıkışı → Sağ Rotor (R3) → Orta Rotor (R2) → Sol Rotor (R1)
+                </code>
+              </article>
+
+              <article class="step-card teal" data-camera="lampboard" tabindex="0">
+                <div class="step-badge" data-i18n="step3Badge">
+                  ADIM 3 · REFLEKTÖR &amp; GERİ DÖNÜŞ (TURKUAZ SİNYAL)
+                </div>
+                <h3 data-i18n="step3Title">Reflektörden Seker, Ters Yönde Dönüp Lambayı Yakar</h3>
+                <p data-i18n="step3Body">
+                  En soldaki Reflektör (UKW-B) sinyali geri çevirir ve akım R1 → R2 → R3 → Fiş Paneli
+                  üzerinden ters yönde geçerek Lamba Panosundaki sonuç harfini yakar. Hiçbir harf asla
+                  kendisine şifrelenemez (A ≠ A).
+                </p>
+                <code class="step-formula" data-i18n="step3Formula">
+                  UKW-B Reflektör → R1 → R2 → R3 → Fiş Paneli → Yanan Lamba
+                </code>
+              </article>
+            </div>
+
+            <!-- Tour 3D Dock -->
+            <div class="how-stage-dock">
+              <div class="dock-toolbar">
+                <button type="button" class="btn-chip active" data-camera-btn="plugboard" data-i18n="dockPlug">1. Fiş Paneli</button>
+                <button type="button" class="btn-chip" data-camera-btn="rotors" data-i18n="dockRotors">2. Rotorlar</button>
+                <button type="button" class="btn-chip" data-camera-btn="lampboard" data-i18n="dockLamp">3. Lamba Panosu</button>
+                <button type="button" class="btn-chip" data-camera-btn="overview" data-i18n="howOverviewBtn">
+                  Genel Görünüm
+                </button>
+              </div>
+              <div class="stage-slot" id="howStageSlot"></div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- 4. HISTORY SECTION -->
+      <section class="section" id="history">
+        <div class="container">
+          <div class="section-header">
+            <span class="section-tag" data-i18n="histTag">03 // TARİHÇE &amp; ÇÖZÜLME SÜRECİ</span>
+            <h2 class="section-title" data-i18n="histTitle">
+              Ticari İcattan Bletchley Park Zaferine
+            </h2>
+            <p class="section-lead" data-i18n="histSubtitle">
+              Enigma’nın kırılması hem II. Dünya Savaşı’nın seyrini değiştirdi hem de modern
+              bilgisayar biliminin temellerini attı.
+            </p>
+          </div>
+
+          <div class="timeline-grid">
+            <article class="timeline-card">
+              <span class="timeline-year" data-i18n="hist1Year">1918 – 1926</span>
+              <h3 data-i18n="hist1Title">Arthur Scherbius’un İcadı</h3>
+              <p data-i18n="hist1Body">
+                Alman mühendis Arthur Scherbius, başlangıçta bankacılık ve ticari sırları korumak için
+                Enigma’yı tasarladı; kısa süre sonra Alman ordusu makineyi askeri standart haline getirdi.
+              </p>
+            </article>
+
+            <article class="timeline-card">
+              <span class="timeline-year" data-i18n="hist2Year">1932 – 1938</span>
+              <h3 data-i18n="hist2Title">Polonya Şifre Bürosu &amp; Rejewski</h3>
+              <p data-i18n="hist2Body">
+                Genç matematikçi Marian Rejewski ve ekibi, dilbilim yerine saf permütasyon matematiği
+                kullanarak Enigma’nın iç rotor kablolamasını görmeden yeniden inşa etmeyi başardı.
+              </p>
+            </article>
+
+            <article class="timeline-card">
+              <span class="timeline-year" data-i18n="hist3Year">1939 – 1942</span>
+              <h3 data-i18n="hist3Title">Bletchley Park &amp; Alan Turing</h3>
+              <p data-i18n="hist3Body">
+                İngiltere’deki Bletchley Park’ta Alan Turing ve Gordon Welchman, “Bombe” adlı
+                elektromekanik makineyi kurarak tahmin edilen hava durumu kalıpları (“WETTER”) ve A≠A
+                kusuruyla milyonlarca ihtimali dakikalar içinde elediler.
+              </p>
+            </article>
+
+            <article class="timeline-card">
+              <span class="timeline-year" data-i18n="hist4Year">MİRAS</span>
+              <h3 data-i18n="hist4Title">Modern Bilgisayar Çağına Geçiş</h3>
+              <p data-i18n="hist4Body">
+                Tarihçilere göre Ultra istihbaratı savaşı yaklaşık 2 yıl kısalttı; Bletchley Park’taki
+                çalışmalar algoritmik düşünce ve modern bilgisayar mimarisinin doğuşuna öncülük etti.
+              </p>
+            </article>
+          </div>
+        </div>
+      </section>
+
+      <!-- 5. INTERACTIVE SIMULATOR SECTION -->
+      <section class="section section-sim" id="simulator">
+        <div class="container sim-container">
+          <div class="sim-topbar">
+            <div>
+              <span class="section-tag" data-i18n="simTag">04 // CANLI UYGULAMA EKRANI</span>
+              <h2 class="section-title sim-heading" data-i18n="simTitle">
+                Enigma I Etkileşimli Simülatörü
+              </h2>
+              <p class="sim-sub" data-i18n="simSubtitle">
+                Bilgisayar klavyenizden veya ekran tuşlarından harflere basın; rotorların dönüşünü ve
+                elektrik sinyalinin 10 adımlı yolunu canlı izleyin.
+              </p>
+            </div>
+
+            <div class="sim-actions">
+              <label class="toggle-pill">
+                <input type="checkbox" id="slowMoToggle" />
+                <span data-i18n="slowMoLabel">Yavaş Çekim (Adım Adım Sinyal)</span>
+              </label>
+              <button type="button" id="presetBtn" class="btn-chip" data-i18n="presetBtn">
+                ⚡ Örnek Mesaj Yükle
+              </button>
+              <button type="button" id="resetRotorsBtn" class="btn-chip" data-i18n="resetRotorsBtn">
+                ↺ Rotorları Başa Al
+              </button>
+              <button type="button" id="focusModeBtn" class="btn-amber btn-sm" data-i18n="focusEnter">
+                ⛶ Tam Ekran Odak Modu
+              </button>
+            </div>
+          </div>
+
+          <!-- Workbench Shell (Wired in Phases 4 & 5) -->
+          <div class="workbench" id="workbenchRoot">
+            <div class="workbench-top">
+              <!-- 3D Simulator Dock -->
+              <div class="sim-stage-slot" id="simStageSlot"></div>
+
+              <!-- Rotor & Plugboard Controls -->
+              <div class="controls-panel" id="controlsPanel">
+                <div class="panel-block">
+                  <div class="panel-head">
+                    <h3 data-i18n="rotorPanelTitle">Rotor Konumları &amp; Ayarları</h3>
+                    <div class="rotor-key-readout">
+                      <span><em data-i18n="startKeyLbl">Başlangıç:</em> <b id="startKeyVal">A-A-A</b></span>
+                      <span class="key-sep">→</span>
+                      <span><em data-i18n="nowKeyLbl">Şu An:</em> <b id="nowKeyVal">A-A-A</b></span>
+                      <span class="badge-ref">UKW-B</span>
+                    </div>
+                  </div>
+                  <div class="rotors-row" id="rotorsMount"></div>
+                </div>
+
+                <div class="panel-block">
+                  <div class="panel-head">
+                    <h3 data-i18n="plugPanelTitle">Fiş Paneli (Steckerbrett)</h3>
+                    <span class="plug-status" id="plugStatus" data-i18n="plugValid">
+                      Fiş bağlantıları aktif
+                    </span>
+                  </div>
+                  <div class="plug-visual-board" id="plugVisualBoard">
+                    <svg class="plug-cables-svg" id="plugCablesSvg" aria-hidden="true"></svg>
+                    <div class="plug-sockets-rows" id="plugSocketsMount"></div>
+                  </div>
+                  <div class="plug-inline-row">
+                    <input
+                      type="text"
+                      id="plugboardInput"
+                      class="plug-input"
+                      value="AK ST"
+                      spellcheck="false"
+                      autocomplete="off"
+                      data-i18n-placeholder="plugPlaceholder"
+                      placeholder="Örn: AK ST PL (en fazla 13 çift)"
+                    />
+                    <div class="plug-chips" id="plugChips"></div>
+                  </div>
+                  <p class="plug-hint" data-i18n="plugHint">
+                    Harf soketlerine tıklayarak kablo takın/çıkarın veya kutuya çiftleri yazın (ör. AK ST).
+                  </p>
+                </div>
+              </div>
+            </div>
+
+            <!-- Signal Path Visualizer -->
+            <div class="signal-panel">
+              <div class="signal-head">
+                <span class="signal-title" data-i18n="signalTitle">CANLI ELEKTRİK SİNYAL YOLU</span>
+                <span class="double-step-alert hidden" id="doubleStepBadge" data-i18n="doubleStepBadge">
+                  ÇİFT ADIMLAMA TETİKLENDİ!
+                </span>
+                <div class="signal-legend">
+                  <span class="leg-item"><i class="dot-amber"></i> <span data-i18n="sigForwardLegend">İleri Akım</span></span>
+                  <span class="leg-item"><i class="dot-gold"></i> <span data-i18n="sigReflectorLegend">Reflektör</span></span>
+                  <span class="leg-item"><i class="dot-teal"></i> <span data-i18n="sigReturnLegend">Dönüş Akımı</span></span>
+                </div>
+              </div>
+              <div class="signal-track" id="signalTrack">
+                <p class="signal-idle" data-i18n="signalIdle">
+                  Sinyal izini görmek için bir tuşa basın...
+                </p>
+              </div>
+            </div>
+
+            <!-- Lampboard & Keyboard -->
+            <div class="deck-grid">
+              <div class="deck-box">
+                <div class="deck-label" data-i18n="lampboardTitle">
+                  LAMBA PANOSU (GLÜHLAMPENFELD)
+                </div>
+                <div class="enigma-rows" id="lampboardMount"></div>
+              </div>
+
+              <div class="deck-box">
+                <div class="deck-label" data-i18n="keyboardTitle">
+                  MEKANİK KLAVYE (TASTATUR — PC KLAVYESİ AKTİF)
+                </div>
+                <div class="enigma-rows" id="keyboardMount"></div>
+              </div>
+            </div>
+
+            <!-- Input / Output Tape & Reciprocal Proof -->
+            <div class="tape-panel">
+              <div class="tape-col">
+                <div class="tape-lbl-row">
+                  <label class="tape-lbl" data-i18n="ioInputLbl">Giriş Şeridi (Telgraf)</label>
+                  <label class="group5-toggle">
+                    <input type="checkbox" id="group5Toggle" checked />
+                    <span data-i18n="group5Lbl">5'li Grup</span>
+                  </label>
+                </div>
+                <div class="tape-readout ticker-strip" id="inputTape" data-empty="Henüz harf girilmedi..."></div>
+              </div>
+              <div class="tape-arrow">──▶</div>
+              <div class="tape-col">
+                <div class="tape-lbl-row">
+                  <label class="tape-lbl" data-i18n="ioOutputLbl">Çıktı Şeridi (Şifreli / Çözülmüş)</label>
+                  <button type="button" id="copyOutputBtn" class="btn-mini-copy" data-i18n="copyOutBtn">
+                    📋 Kopyala
+                  </button>
+                </div>
+                <div class="tape-readout cipher ticker-strip" id="outputTape" data-empty="Çıktı burada belirecek..."></div>
+              </div>
+              <div class="tape-buttons">
+                <button type="button" id="proveDecryptBtn" class="btn-amber btn-sm" data-i18n="proveDecryptBtn">
+                  🔄 Çıktıyı Girişe Al &amp; Çözmeyi Kanıtla
+                </button>
+                <button type="button" id="clearTextBtn" class="btn-ghost btn-sm" data-i18n="clearTextBtn">
+                  ↺ Temizle &amp; Başa Al
+                </button>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+    </main>
+
+    <!-- 6. FOOTER -->
+    <footer class="footer">
+      <div class="container footer-inner">
+        <div>
+          <strong class="footer-title" data-i18n="footerProjectTitle">
+            Enigma Web Simülasyonu
+          </strong>
+          <p class="footer-slogan" data-i18n="footerSlogan">“Her tuş bir şifre, her rotor bir sır.”</p>
+        </div>
+
+        <div class="footer-meta">
+          <div>
+            <span class="meta-lbl" data-i18n="footerOwnerLbl">Geliştirici:</span>
+            <span>Mert Özemir</span>
+          </div>
+          <div>
+            <span class="meta-lbl" data-i18n="footerContactLbl">İletişim:</span>
+            <a href="mailto:mert65ozemir@proton.me" class="footer-mail">mert65ozemir@proton.me</a>
+          </div>
+          <div class="footer-license">
+            <span data-i18n="footerCreditPrefix">3D Model Lisansı:</span>
+            Based on
+            <a
+              href="https://sketchfab.com/3d-models/enigma-machine-30b85c037a164174a109ad6f002b9c47"
+              target="_blank"
+              rel="noreferrer"
+              >“Enigma Machine”</a
+            >
+            by
+            <a href="https://sketchfab.com/3dmodelsmith" target="_blank" rel="noreferrer">ASHISH</a>,
+            licensed under
+            <a href="https://creativecommons.org/licenses/by/4.0/" target="_blank" rel="noreferrer"
+              >CC-BY-4.0</a
+            >.
+          </div>
+        </div>
+      </div>
+    </footer>
+
+    <script type="module" src="/src/main.js"></script>
+  </body>
+</html>
