@@ -250,37 +250,46 @@ for n in gltf["nodes"]:
     if n.get("name") in ANATOMY_RENAMES:
         n["name"] = ANATOMY_RENAMES[n["name"]]
 
-# Compress and embed the 9 textures into the GLB binary buffer
+# Compress and embed the 9 textures into the GLB binary buffer as WebP (EXT_texture_webp)
 # Texture resize & quality profile tailored by role:
 TEX_PROFILE = {
-    "textures/low_mec.002_baseColor.png": (2048, 88, 0),          # Crisp key/lamp/plugboard letters (4:4:4)
-    "textures/low_mec.002_normal.png": (2048, 85, 0),             # Clean metal normal detail
-    "textures/low_mec.002_metallicRoughness.png": (1024, 80, 2),  # Roughness/metallic
-    "textures/w2_low_mec_metallicRoughness.png": (1024, 80, 2),
-    "textures/low_box.001_baseColor.png": (1024, 84, 0),          # Wood case grain
-    "textures/low_box.001_normal.png": (1024, 80, 2),
-    "textures/low_box.001_metallicRoughness.png": (1024, 78, 2),
-    "textures/w1_low_box_metallicRoughness.png": (1024, 78, 2),
-    "textures/glass_metallicRoughness.png": (512, 78, 2),
+    "textures/low_mec.002_baseColor.png": (2048, 86),          # Crisp key/lamp/plugboard letters
+    "textures/low_mec.002_normal.png": (1024, 86),             # Clean metal normal detail
+    "textures/low_mec.002_metallicRoughness.png": (1024, 80),  # Roughness/metallic
+    "textures/w2_low_mec_metallicRoughness.png": (1024, 80),
+    "textures/low_box.001_baseColor.png": (1024, 84),          # Wood case grain
+    "textures/low_box.001_normal.png": (1024, 82),
+    "textures/low_box.001_metallicRoughness.png": (1024, 78),
+    "textures/w1_low_box_metallicRoughness.png": (1024, 78),
+    "textures/glass_metallicRoughness.png": (512, 78),
 }
 
-print("Compressing textures...")
+print("Compressing textures to WebP...")
 total_img_bytes = 0
 for i, img_def in enumerate(gltf["images"]):
     uri = img_def["uri"]
-    size_px, quality, subsampling = TEX_PROFILE.get(uri, (1024, 82, 2))
+    size_px, quality = TEX_PROFILE.get(uri, (1024, 82))
     im = Image.open(os.path.join(GLTF_DIR, uri)).convert("RGB")
     if im.size[0] > size_px:
         im = im.resize((size_px, size_px), Image.Resampling.LANCZOS)
     bio = io.BytesIO()
-    im.save(bio, format="JPEG", quality=quality, optimize=True, subsampling=subsampling)
-    jpg_bytes = bio.getvalue()
-    total_img_bytes += len(jpg_bytes)
-    bv_idx = append_buffer_view(jpg_bytes)
+    im.save(bio, format="WEBP", quality=quality, method=6)
+    webp_bytes = bio.getvalue()
+    total_img_bytes += len(webp_bytes)
+    bv_idx = append_buffer_view(webp_bytes)
     img_def.pop("uri", None)
     img_def["bufferView"] = bv_idx
-    img_def["mimeType"] = "image/jpeg"
-    print(f"  [{i}] {uri} -> {size_px}px JPEG ({len(jpg_bytes)/1024:.1f} KB)")
+    img_def["mimeType"] = "image/webp"
+    print(f"  [{i}] {uri} -> {size_px}px WebP ({len(webp_bytes)/1024:.1f} KB)")
+
+# Register EXT_texture_webp on textures so glTF 2.0 loaders & gltf-transform decode WebP natively
+gltf.setdefault("extensionsUsed", [])
+if "EXT_texture_webp" not in gltf["extensionsUsed"]:
+    gltf["extensionsUsed"].append("EXT_texture_webp")
+for tex in gltf.get("textures", []):
+    if "source" in tex:
+        src = tex.pop("source")
+        tex.setdefault("extensions", {})["EXT_texture_webp"] = {"source": src}
 
 # Repack only active/referenced bufferViews & meshes so zero dead bytes remain
 used_meshes = set()

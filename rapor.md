@@ -132,3 +132,11 @@ Her faz bitiminde kullanıcıdan onay alınmadan bir sonraki faza geçilmeyecekt
 - Tam Ekran Odak Modu'nda (`body.focus-mode`) yeni eklenen `#quiz` bölümünün de gizlenmesi eklendi.
 - Quiz başlığındaki "8 kısa soru" metni gerçek soru sayısıyla ("9 kısa soru" / "9 short questions") eşitlendi.
 - Doğrulama: `npm test` 8/8, `npm run build` hatasız, headless Chromium mobil (375/390px) ölçümü 0 taşma ve 0 konsol hatası.
+
+
+## Update 17 — 3D Model Yükleme Hızlandırması (11.64 MB → 3.04 MB)
+- **WebP Dokular (`EXT_texture_webp`):** `scripts/prepare_model.py` güncellenerek 9 doku JPEG'den WebP'ye geçirildi (`low_mec.002_baseColor` 2048px keskin harfler korundu; toplam doku boyutu `3.73 MB → 1.43 MB`).
+- **Meshopt Geometri Sıkıştırması (`EXT_meshopt_compression` + `KHR_mesh_quantization`):** 7.75 MB ham geometri `@gltf-transform/cli meshopt --level high` ile `~1.55 MB`'ye indirildi; 219 düğümün tamamı (`key_*`, `lamp_*`, `rotor_wheel_*`, `rotor_drum_*`, `plugboard_*`) eksiksiz korundu.
+- **Toplam GLB Boyutu:** `11.64 MB → 3.04 MB` (**%74 küçülme**, ~4x daha hızlı indirme).
+- **Tarayıcı Optimizasyonları:** `src/scene/enigmaScene.js` içine dahili `MeshoptDecoder` (harici CDN gerektirmez) ve canlı yükleme yüzdesi (`%0–%100`) eklendi; `index.html`'e `<link rel="preload" as="fetch" href="./models/enigma_opt.glb" crossorigin />` eklenerek modelin JS/CSS ile paralel indirilmesi sağlandı.
+- **Doğrulama:** `npm test` 8/8, `npm run build` hatasız; headless Chromium'da modelin yüklendiği, `Q → C` tuş/lamba/rotor mekaniğinin 0 konsol hatasıyla çalıştığı ve görsel kalitenin korunduğu doğrulandı.

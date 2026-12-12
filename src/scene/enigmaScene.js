@@ -1,5 +1,6 @@
 import * as THREE from 'three';
 import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
+import { MeshoptDecoder } from 'three/addons/libs/meshopt_decoder.module.js';
 import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
 import { RoomEnvironment } from 'three/addons/environments/RoomEnvironment.js';
 import modelMap from '../data/modelMap.json';
@@ -152,7 +153,11 @@ export class EnigmaScene3D {
 
   loadModel() {
     const loader = new GLTFLoader();
+    loader.setMeshoptDecoder(MeshoptDecoder);
     const modelUrl = `${import.meta.env.BASE_URL}models/enigma_opt.glb`;
+    const loaderTextEl = document.querySelector('#stageLoader [data-i18n="stageLoading"]');
+    const baseLoadingText = loaderTextEl?.textContent || '';
+
     loader.load(
       modelUrl,
       (gltf) => {
@@ -165,7 +170,13 @@ export class EnigmaScene3D {
         this.isLoaded = true;
         document.getElementById('stageLoader')?.classList.add('hidden');
       },
-      undefined,
+      (xhr) => {
+        if (loaderTextEl && xhr.total > 0) {
+          const pct = Math.min(100, Math.round((xhr.loaded / xhr.total) * 100));
+          const prefix = document.documentElement.lang === 'en' ? 'Loading 3D Enigma...' : '3D Enigma Yükleniyor...';
+          loaderTextEl.textContent = `${baseLoadingText ? prefix : prefix} %${pct}`;
+        }
+      },
       (err) => {
         console.error('Failed to load 3D Enigma model:', err);
         const loaderEl = document.getElementById('stageLoader');
