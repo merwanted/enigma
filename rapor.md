@@ -121,6 +121,14 @@ Her faz bitiminde kullanıcıdan onay alınmadan bir sonraki faza geçilmeyecekt
   - GitHub 100 MB dosya sınırına takılmaması için ham `3d/` klasörü `.gitignore` içine alındı (`11.1 MB` optimize `public/models/enigma_opt.glb` korunuyor) ve otomatik yayınlama için `.github/workflows/deploy.yml` eklendi.
 
 ## Update 15 — Mini Sınav + Rotor Düzeltmesi
-- Yeni: `#quiz` bölümü (8 soru, TR/EN, anlık geri bildirim, puan, tekrar dene) — `src/data/quiz.js`, `src/ui/quiz.js`, i18n `quiz*` anahtarları, nav + mobil nav linki.
+- Yeni: `#quiz` bölümü (9 soru, TR/EN, anlık geri bildirim, puan, tekrar dene) — `src/data/quiz.js`, `src/ui/quiz.js`, i18n `quiz*` anahtarları, nav + mobil nav linki.
 - Rotor hatası: mesaj yazılmışken rotor çevrilince Başlangıç anahtarı eziliyor, `Temizle & Başa Al` yanlış konuma dönüyordu. Artık Başlangıç yalnızca metin boşken güncellenir.
 - Doğrulama: `npm test` 8/8, `npm run build` hatasız.
+
+## Update 16 — Mobil Görünüm & Odak Modu Hata Düzeltmeleri
+- Mobil yatay taşma hatası (`390px` ekranda `423px` taşan rotor/kontrol grid'i): `.workbench-top > *`, `.controls-panel > *`, `.rotors-row > *`, `.deck-grid > *` için `min-width: 0` ve `minmax(0, 1fr)` eklendi (`bad: []`, `scrollW === vw`).
+- Mobil rotor kartlarında yan yana taşan `Halka` seçicisi (`<= 640px`) dikey yığıldı, `.rotor-select` / `.ring-select` font ve iç boşlukları daraltılarak `Rotor III` kırpılması giderildi.
+- Mobil alt menüde (`.mobile-subnav`) gri kaydırma çubuğu gizlendi ve 5 bağlantının (`Mini Sınav` dahil) 375–390px ekrana kırpılmadan sığması sağlandı.
+- Tam Ekran Odak Modu'nda (`body.focus-mode`) yeni eklenen `#quiz` bölümünün de gizlenmesi eklendi.
+- Quiz başlığındaki "8 kısa soru" metni gerçek soru sayısıyla ("9 kısa soru" / "9 short questions") eşitlendi.
+- Doğrulama: `npm test` 8/8, `npm run build` hatasız, headless Chromium mobil (375/390px) ölçümü 0 taşma ve 0 konsol hatası.

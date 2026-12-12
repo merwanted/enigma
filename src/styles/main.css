@@ -1592,6 +1592,7 @@ body.focus-mode .hero-section,
 body.focus-mode #about,
 body.focus-mode #how,
 body.focus-mode #history,
+body.focus-mode #quiz,
 body.focus-mode .footer,
 body.focus-mode .nav-links,
 body.focus-mode .nav-cta-desktop,
@@ -1994,4 +1995,76 @@ body.focus-mode .sim-heading {
 .quiz-result-msg {
   margin: 0.4rem 0 1.2rem;
   color: var(--text-muted);
+}
+
+/* MOBILE OVERFLOW FIX: grid tracks must be allowed to shrink below their min-content */
+.workbench-top > *,
+.controls-panel > *,
+.rotors-row > *,
+.deck-grid > * {
+  min-width: 0;
+}
+
+.rotors-row {
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+}
+
+.rotor-select,
+.ring-select {
+  min-width: 0;
+  max-width: 100%;
+}
+
+@media (max-width: 980px) {
+  .workbench-top,
+  .deck-grid {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+
+@media (max-width: 640px) {
+  .mobile-subnav {
+    justify-content: space-between;
+    gap: 0.2rem;
+    padding: 0.38rem 0.55rem;
+  }
+
+  .mobile-subnav a {
+    font-size: 0.72rem;
+    padding: 0.2rem 0.24rem;
+  }
+
+  .rotor-select,
+  .ring-select {
+    font-size: 0.64rem;
+    padding: 0.14rem 0.1rem;
+  }
+
+  .ring-field {
+    flex-direction: column;
+    align-items: stretch;
+    gap: 0.12rem;
+    width: 100%;
+  }
+
+  .ring-select {
+    width: 100%;
+  }
+
+  .rotor-meta-row .notch-pill {
+    align-self: stretch;
+    text-align: center;
+  }
+
+  .quiz-card {
+    padding: 1rem 0.95rem;
+  }
+}
+
+.mobile-subnav {
+  scrollbar-width: none;
+}
+
+.mobile-subnav::-webkit-scrollbar {
+  display: none;
 }
