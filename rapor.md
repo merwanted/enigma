@@ -119,3 +119,8 @@ Her faz bitiminde kullanıcıdan onay alınmadan bir sonraki faza geçilmeyecekt
   - Hero bölümündeki 3D sahnenin sağ üst köşesindeki `I / II / III` rotor etiketleri (`#heroStageSlot .rotor-hud`) gizlendi (yalnızca Simülatör/Tur modunda aktif).
   - Alt bölümlerdeki kasma/takılma nedenleri giderildi: SVG kıvılcım ve kablo çizgilerindeki ağır `filter: drop-shadow(...)` ve üst bardaki `backdrop-filter: blur(14px)` kaldırıldı; sinyal yolu devresi her tuşta `innerHTML` ile baştan yaratılmak yerine kalıcı DOM (`ensureCircuitDom`) yapısına geçirildi; `.offsetWidth` zorunlu reflow'u kaldırıldı (`drumSnapA/B`); Three.js `pixelRatio <= 1.5` ve paylaşımlı 2 materyal yapısıyla 35 ayrı PBR klonu teke indirildi.
   - GitHub 100 MB dosya sınırına takılmaması için ham `3d/` klasörü `.gitignore` içine alındı (`11.1 MB` optimize `public/models/enigma_opt.glb` korunuyor) ve otomatik yayınlama için `.github/workflows/deploy.yml` eklendi.
+
+## Update 15 — Mini Sınav + Rotor Düzeltmesi
+- Yeni: `#quiz` bölümü (8 soru, TR/EN, anlık geri bildirim, puan, tekrar dene) — `src/data/quiz.js`, `src/ui/quiz.js`, i18n `quiz*` anahtarları, nav + mobil nav linki.
+- Rotor hatası: mesaj yazılmışken rotor çevrilince Başlangıç anahtarı eziliyor, `Temizle & Başa Al` yanlış konuma dönüyordu. Artık Başlangıç yalnızca metin boşken güncellenir.
+- Doğrulama: `npm test` 8/8, `npm run build` hatasız.

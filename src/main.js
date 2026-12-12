@@ -1,6 +1,7 @@
 import { I18N } from './data/i18n.js';
 import { EnigmaScene3D } from './scene/enigmaScene.js';
 import { initSimulator } from './ui/simulator.js';
+import { initQuiz } from './ui/quiz.js';
 
 function readSavedLang() {
   try {
@@ -213,6 +214,7 @@ initScrollReveal();
 const container3d = document.getElementById('shared3dContainer');
 const scene3d = container3d ? new EnigmaScene3D(container3d) : null;
 initSimulator(state, scene3d);
+initQuiz(state);
 
 function syncStageDock() {
   if (!scene3d) return;

@@ -404,8 +404,9 @@ export function initSimulator(appState, scene3d) {
     const code = (pos[slotIdx].charCodeAt(0) - 65 + delta + 26) % 26;
     pos[slotIdx] = String.fromCharCode(65 + code);
     machine.setPositions(pos);
-    // Manual dial updates the user's chosen starting key (Grundstellung)
-    machine.saveStartPositions();
+    // Manual dial updates the start key (Grundstellung) only while no message is in progress;
+    // otherwise the start key stays truthful so "Temizle & Başa Al" can restore it.
+    if (!inputStr) machine.saveStartPositions();
     playDialClick(appState.soundEnabled);
     renderRotors(true);
   }
